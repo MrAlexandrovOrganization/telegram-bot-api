@@ -36,12 +36,17 @@ There is no direct public route from the API container if the proxy fails.
 The host itself, VPN devices, and other bots keep their existing routes.
 
 Private `.env` on Russia selects
-`COMPOSE_FILE=compose/docker-compose.yml:compose/compose.russia.yml` and holds
+`COMPOSE_FILE=compose/docker-compose.yml:compose/compose.russia.yml:compose/compose.resources.yml` and holds
 TELEGRAM_API_ID / TELEGRAM_API_HASH. Preserve the named volume
 `telegram-bot-api-data`; other bots on Russia can join `telegram-net` and mount
 that volume read-only when required for media. No API port is published on Russia; use the internal Docker network or image-compose exec for diagnostics.
 The HTTP probe checks API liveness; verify a real bot's getMe/getUpdates
 separately to confirm Telegram connectivity.
+
+Image activation and `make image-compose` use the host's Compose selection
+in order, including the resource overlay with a 60-second health interval.
+The image build keeps its base and Russia files. Without a host selection,
+activation keeps the original Russia image defaults.
 
 Versions live in `makefiles/versions.mk`; `make check image-check` validates
 Compose, shell and release lifecycle. `make image-build` builds the proxy-enabled

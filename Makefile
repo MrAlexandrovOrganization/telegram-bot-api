@@ -27,6 +27,8 @@ check: compose-layout-check
 
 # Russia image lifecycle; legacy Make up keeps its existing contract.
 export IMAGE_COMPOSE_FILE := compose/docker-compose.yml:compose/compose.russia.yml
+# Use the host's ordered overlays only for activation and operations.
+export IMAGE_RUNTIME_COMPOSE_FILES = $(if $(strip $(COMPOSE_FILE) $(COMPOSE_DOTENV_SELECTION)),$(COMPOSE_FILES))
 .PHONY: versions image-build image-publish image-deploy image-activate image-check image-compose
 versions:
 	@printf '%s\n' 'TELEGRAM_BOT_API_IMAGE=$(TELEGRAM_BOT_API_IMAGE)' 'REDSOCKS_VERSION=$(REDSOCKS_VERSION)' 'IPTABLES_VERSION=$(IPTABLES_VERSION)'

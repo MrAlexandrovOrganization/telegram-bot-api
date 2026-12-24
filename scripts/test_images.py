@@ -40,6 +40,14 @@ class DeliveryTests(unittest.TestCase):
         path.write_text(json.dumps(self.manifest))
         os.environ["IMAGE_MANIFEST"] = str(path)
 
+    def test_host_resources_only_affect_runtime_in_selected_order(self):
+        files = ["compose/docker-compose.yml", "compose/compose.russia.yml",
+                 "compose/compose.resources.yml"]
+        os.environ["IMAGE_RUNTIME_COMPOSE_FILES"] = " ".join(files)
+        self.assertEqual(images.compose()[-2:], ["-f", "compose.yaml"])
+        self.assertEqual(images.compose(runtime=True)[-6:],
+                         [arg for path in files for arg in ("-f", path)])
+
     def test_rejects_other_revision_and_mutable_tag(self):
         self.manifest["revision"] = "c" * 40
         with self.assertRaises(ValueError):
